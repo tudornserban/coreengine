@@ -1,0 +1,232 @@
+{
+  "schema_version": 2,
+  "project_id": "coreengine",
+  "generated_at_utc": "2026-12-03T19:37:56Z",
+  "entries_count": 32,
+  "entries": [
+    {
+      "path": "docs/agentic/BUILD_INTEGRATION.md",
+      "title": "Full-engine build integration gate",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 5154
+    },
+    {
+      "path": "docs/agentic/DEPENDENCY_POLICY.md",
+      "title": "Module dependency policy (draft)",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 2494
+    },
+    {
+      "path": "docs/agentic/INVENTORY.md",
+      "title": "CoreEngine \u2014 Phase 0 Inventory",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 11556
+    },
+    {
+      "path": "docs/agentic/PHASE2_INFLUENCE.md",
+      "title": "Phase 2 \u2014 `core.influence` + `core.influence.types`",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 1221
+    },
+    {
+      "path": "docs/agentic/PHASE2_LOGGING.md",
+      "title": "Phase 2 \u2014 `core.logging` rollout plan",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 2756
+    },
+    {
+      "path": "docs/agentic/PHASE2_PILOT.md",
+      "title": "Phase 2 pilot \u2014 `core.math`",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 1846
+    },
+    {
+      "path": "docs/agentic/PHASE3_AI.md",
+      "title": "Phase 3 \u2014 `core.ai` include enforcement (A3.4)",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 951
+    },
+    {
+      "path": "docs/agentic/PHASE3_COLLISION.md",
+      "title": "Phase 3 \u2014 `core.collision` include enforcement (R1.3 / A3.6)",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 1277
+    },
+    {
+      "path": "docs/agentic/PHASE3_COMBAT.md",
+      "title": "Phase 3 \u2014 `core.combat` include enforcement (R1.6)",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 1514
+    },
+    {
+      "path": "docs/agentic/PHASE3_GAMELOOP.md",
+      "title": "Phase 3 \u2014 `core.gameloop` include enforcement (A3.2)",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 1451
+    },
+    {
+      "path": "docs/agentic/PHASE3_GAMESTATE.md",
+      "title": "Phase 3 \u2014 `core.gamestate` include enforcement (R2.1)",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 847
+    },
+    {
+      "path": "docs/agentic/PHASE3_INTERFACES.md",
+      "title": "Phase 3 \u2014 `core.interfaces` include enforcement (A3.1)",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 1130
+    },
+    {
+      "path": "docs/agentic/PHASE3_MAP.md",
+      "title": "Phase 3 \u2014 `core.map` include enforcement (A3.3)",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 1443
+    },
+    {
+      "path": "docs/agentic/PHASE3_SERIALIZATION.md",
+      "title": "Phase 3 \u2014 `core.serialization` include enforcement (A3.5)",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 975
+    },
+    {
+      "path": "docs/agentic/README.md",
+      "title": "Agentic workflow (CoreEngine)",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 3789
+    },
+    {
+      "path": "docs/agentic/manifest.schema.json",
+      "title": "manifest.schema",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 1669
+    },
+    {
+      "path": "docs/agentic/modules/core.ai.module.json",
+      "title": "core.ai.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 746
+    },
+    {
+      "path": "docs/agentic/modules/core.ai_advanced.module.json",
+      "title": "core.ai advanced.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 224
+    },
+    {
+      "path": "docs/agentic/modules/core.collision.module.json",
+      "title": "core.collision.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 776
+    },
+    {
+      "path": "docs/agentic/modules/core.combat.module.json",
+      "title": "core.combat.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 601
+    },
+    {
+      "path": "docs/agentic/modules/core.gameloop.module.json",
+      "title": "core.gameloop.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 316
+    },
+    {
+      "path": "docs/agentic/modules/core.gamestate.module.json",
+      "title": "core.gamestate.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 751
+    },
+    {
+      "path": "docs/agentic/modules/core.influence.module.json",
+      "title": "core.influence.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 550
+    },
+    {
+      "path": "docs/agentic/modules/core.influence.types.module.json",
+      "title": "core.influence.types.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 327
+    },
+    {
+      "path": "docs/agentic/modules/core.interfaces.module.json",
+      "title": "core.interfaces.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 559
+    },
+    {
+      "path": "docs/agentic/modules/core.logging.module.json",
+      "title": "core.logging.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 259
+    },
+    {
+      "path": "docs/agentic/modules/core.map.module.json",
+      "title": "core.map.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 570
+    },
+    {
+      "path": "docs/agentic/modules/core.math.module.json",
+      "title": "core.math.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 313
+    },
+    {
+      "path": "docs/agentic/modules/core.serialization.module.json",
+      "title": "core.serialization.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 236
+    },
+    {
+      "path": "docs/agentic/modules/core.session.module.json",
+      "title": "core.session.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 788
+    },
+    {
+      "path": "docs/agentic/modules/registry.json",
+      "title": "registry",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 338
+    },
+    {
+      "path": "workflow/project.yaml",
+      "title": "project",
+      "priority": 5,
+      "tag": "workflow",
+      "bytes": 1608
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+[submodule "external/AgentWorkflowAdaptations"]
+	path = external/AgentWorkflowAdaptations
+	url = https://github.com/tudornserban/agent-workflow-adaptations.git
