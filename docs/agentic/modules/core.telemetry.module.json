@@ -1,0 +1,31 @@
+{
+  "id": "core.telemetry",
+  "version": "1.0.0",
+  "path": "core/telemetry",
+  "exports": [
+    "TraceEvent",
+    "TraceEventKind",
+    "EventTraceBuffer",
+    "TelemetrySink",
+    "ITelemetryHost",
+    "MatchDigest",
+    "TurningPoint",
+    "GenomeWeights",
+    "BotPolicy",
+    "BuildOfflinePlan",
+    "InvariantView",
+    "IInvariantSource",
+    "DeterminismReport",
+    "VerifyDeterminism",
+    "BatchConfig",
+    "BatchReport",
+    "RunBatch",
+    "ReferenceMatch"
+  ],
+  "requires": {
+    "core.math": "^1.1.0",
+    "core.session": "^1.1.0"
+  },
+  "tags": ["headless", "deterministic"],
+  "notes": "Opt-in tick trace, MatchDigest JSON, determinism rollback fuzz, and PlayMode::OfflineResolution batch runner. Digest bytes are not written into CaptureCanonicalState. The flat C entry points live in ffi/ (cross-cutting: foreign runners cannot include the C++ module)."
+}

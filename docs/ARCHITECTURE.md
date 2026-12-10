@@ -158,6 +158,18 @@ Lobby and client-server session. No sockets in `core/` — `ISessionTransport` i
 
 The authoritative tick clock stays on the server (`AdvanceOnlineMatches`). Clients send commands; they do not advance time.
 
+### `core/telemetry/`
+
+Headless playtesting that stays out of the restorable snapshot.
+
+- `TelemetrySink` / `EventTraceBuffer` — opt-in ring of tick-stamped events (state transitions, territory deltas, encirclement collapses, charge use, combat, soft-lock and dead-time windows). Disabled capture returns before it writes.
+- `MatchDigest` — outcome, match hash, tick count, lead changes, snowball index, turning points, and custom scalar metrics. `ToJson()` is a separate document from `CaptureCanonicalState`.
+- `VerifyDeterminism` — seeded `IDeterministicMatch` run, checkpoint restore, and resimulate. Final hashes must match. A sampler reports non-finite kinematics and territory totals.
+- `RunBatch` — N seeded episodes between `BotPolicy` genomes (the six `Genome` weights) resolved with `PlayMode::OfflineResolution` / `ResolveOffline`. The JSON report keeps top-K outlier traces.
+- `ReferenceMatch` — built-in headless match when a game does not supply `IDeterministicMatch`. Random draws use `DeterministicRNG`.
+
+`ffi/c_api.h` exposes `ce_batch_run`, `ce_batch_run_match`, `ce_match_digest_json`, and `ce_determinism_verify` as plain C. `ffi/python/playtest.py` is the AgenticWorkflow helper. `platform/null` remains the headless renderer and input adapter; this module does not include it.
+
 ---
 
 ## Layer 2: `platform/` — Platform Adapters

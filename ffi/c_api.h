@@ -21,15 +21,16 @@ extern "C" {
 #include <stdint.h>
 
 #define CE_FFI_VERSION_MAJOR 1
-#define CE_FFI_VERSION_MINOR 4
+#define CE_FFI_VERSION_MINOR 5
 #define CE_FFI_VERSION_PATCH 0
-#define CE_FFI_VERSION       "1.4.0"
+#define CE_FFI_VERSION       "1.5.0"
 
 typedef enum CE_Result {
     CE_OK = 0,
     CE_ERR_NULL = 1,
     CE_ERR_NO_CHARGE = 2,
-    CE_ERR_INVALID_TEAM = 3
+    CE_ERR_INVALID_TEAM = 3,
+    CE_ERR_INVARIANT = 4
 } CE_Result;
 
 /* ---- Opaque handle types ---- */
@@ -172,8 +173,105 @@ int ce_behavior_list(char* buffer, int bufferSize);
 /** Returns the engine version string (e.g. "CoreEngine 1.0.0") */
 const char* ce_version();
 
-/** Returns the FFI package version string (CE_FFI_VERSION, e.g. "1.4.0") */
+/** Returns the FFI package version string (CE_FFI_VERSION, e.g. "1.5.0") */
 const char* ce_ffi_version(void);
+
+/* ---- Headless telemetry, digest, determinism, batch playtest ----
+ * Telemetry lives beside the simulation. It is not written into
+ * CaptureCanonicalState or ce_snapshot_get_json.
+ */
+
+/** Turn tick-trace capture on or off. Disabled is the default. NULL engine is a no-op. */
+void ce_telemetry_set_enabled(CE_Engine engine, int enabled);
+
+/** 1 when capture is on, 0 otherwise. NULL engine -> 0. */
+int ce_telemetry_is_enabled(CE_Engine engine);
+
+/** Store one finite scalar on the live digest. No-op unless telemetry is enabled.
+ *  @return 1 on success, 0 if disabled, unnamed, non-finite, or over the metric cap */
+int ce_telemetry_set_metric(CE_Engine engine, const char* name, double value);
+
+/** JSON MatchDigest of the live engine. Bytes written, or -1 if the buffer is too small. */
+int ce_match_digest_json(CE_Engine engine, char* buffer, int bufferSize);
+
+typedef struct CE_InvariantReport {
+    int32_t passed;
+    uint64_t finalHash;
+    uint32_t ticks;
+    int32_t nonFiniteKinematics;
+    int32_t invalidTerritory;
+} CE_InvariantReport;
+
+/** Snapshot the live RTS state, resimulate, restore, and resimulate again.
+ *  Restores the pre-check canonical blob before returning.
+ *  @return 1 if hashes match and kinematics/territory are finite and in range,
+ *          0 if an invariant failed, -1 if engine or out is NULL */
+int ce_determinism_verify(CE_Engine engine, uint32_t snapshotInterval, CE_InvariantReport* out);
+
+typedef struct CE_BatchConfig {
+    uint32_t matchCount;
+    uint64_t baseSeed;
+    uint32_t topK;
+    uint32_t snapshotInterval;
+    int32_t verifyDeterminism;
+    int32_t captureTelemetry;
+    float genomeA[6];
+    float genomeB[6];
+} CE_BatchConfig;
+
+/** Run seeded OfflineResolution matches on the built-in headless reference match.
+ *  Players are ids 1 and 2. genomeA/genomeB are the six BotPolicy weights.
+ *  Writes one JSON object (playMode, digests, outliers). Returns bytes, or -1. */
+int ce_batch_run(const CE_BatchConfig* config, char* buffer, int bufferSize);
+
+typedef struct CE_MatchOutcomeView {
+    int32_t complete;
+    int32_t winnerPlayerId;
+    uint64_t stateHash;
+    uint32_t ticksSimulated;
+    int32_t score0;
+    int32_t score1;
+} CE_MatchOutcomeView;
+
+typedef struct CE_BodySample {
+    float x;
+    float y;
+    float vx;
+    float vy;
+} CE_BodySample;
+
+/** Flat callbacks for any IDeterministicMatch. ops must stay alive for the call.
+ *  snapshot(userdata, NULL, 0) returns the byte count. restore returns 1 or 0
+ *  and must leave state unchanged on 0. sample may be NULL (hash checks only). */
+typedef struct CE_MatchOps {
+    void* userdata;
+    void (*reset)(void* userdata, uint64_t seed, const uint32_t* playerIds, int playerCount);
+    void (*apply)(void* userdata, uint32_t playerId, uint32_t tick, uint32_t action, int32_t x, int32_t y);
+    void (*step)(void* userdata);
+    uint64_t (*state_hash)(void* userdata);
+    int (*is_complete)(void* userdata);
+    void (*outcome)(void* userdata, CE_MatchOutcomeView* out);
+    uint32_t (*max_ticks)(void* userdata);
+    int (*snapshot)(void* userdata, uint8_t* buf, int bufSize);
+    int (*restore)(void* userdata, const uint8_t* buf, int length);
+    int (*sample)(
+        void* userdata,
+        uint32_t tick,
+        CE_BodySample* bodies,
+        int bodyCap,
+        int* bodyCount,
+        float* territory,
+        int territoryCap,
+        int* territoryCount);
+} CE_MatchOps;
+
+/** Same JSON report as ce_batch_run. NULL ops uses the reference match.
+ *  A non-NULL ops drives that match for every seed (Reset starts each episode). */
+int ce_batch_run_match(
+    const CE_MatchOps* ops,
+    const CE_BatchConfig* config,
+    char* buffer,
+    int bufferSize);
 
 #ifdef __cplusplus
 }

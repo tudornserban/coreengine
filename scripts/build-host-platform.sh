@@ -186,6 +186,13 @@ FFI_EXPORTS=(
   ce_behavior_list
   ce_version
   ce_ffi_version
+  ce_telemetry_set_enabled
+  ce_telemetry_is_enabled
+  ce_telemetry_set_metric
+  ce_match_digest_json
+  ce_determinism_verify
+  ce_batch_run
+  ce_batch_run_match
 )
 
 require_exports_in_text() {

@@ -30,6 +30,7 @@ option(COREENGINE_SERIALIZATION_STANDALONE "Build only core.serialization tests 
 option(COREENGINE_COLLISION_STANDALONE "Build only core.collision tests (no full coreengine)" OFF)
 option(COREENGINE_COMBAT_STANDALONE "Build only core.combat tests (no full coreengine)" OFF)
 option(COREENGINE_SESSION_STANDALONE "Build only core.session tests (no full coreengine)" OFF)
+option(COREENGINE_TELEMETRY_STANDALONE "Build only core.telemetry tests (no full coreengine)" OFF)
 
 set(_standalone_modes 0)
 if(COREENGINE_MATH_STANDALONE)
@@ -66,6 +67,9 @@ if(COREENGINE_COMBAT_STANDALONE)
     math(EXPR _standalone_modes "${_standalone_modes}+1")
 endif()
 if(COREENGINE_SESSION_STANDALONE)
+    math(EXPR _standalone_modes "${_standalone_modes}+1")
+endif()
+if(COREENGINE_TELEMETRY_STANDALONE)
     math(EXPR _standalone_modes "${_standalone_modes}+1")
 endif()
 if(_standalone_modes GREATER 1)
@@ -408,6 +412,30 @@ elseif(COREENGINE_SESSION_STANDALONE)
     )
     include(GoogleTest)
     gtest_discover_tests(coreengine_session_tests)
+elseif(COREENGINE_TELEMETRY_STANDALONE)
+    add_subdirectory(core/math)
+    add_subdirectory(core/session)
+    add_subdirectory(core/telemetry)
+    if(NOT BUILD_TESTS)
+        message(FATAL_ERROR "COREENGINE_TELEMETRY_STANDALONE requires BUILD_TESTS=ON")
+    endif()
+    enable_testing()
+    find_package(GTest REQUIRED)
+
+    add_executable(coreengine_telemetry_tests
+        tests/UnitTests/Telemetry/TelemetryHeaderCompileTest.cpp
+        tests/UnitTests/Telemetry/TelemetryModuleTest.cpp
+    )
+    target_include_directories(coreengine_telemetry_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(coreengine_telemetry_tests
+        coreengine_telemetry
+        coreengine_session
+        coreengine_math
+        GTest::gtest
+        GTest::gtest_main
+    )
+    include(GoogleTest)
+    gtest_discover_tests(coreengine_telemetry_tests)
 else()
     add_subdirectory(core/math)
     add_subdirectory(core/influence_types)
@@ -421,6 +449,7 @@ else()
     add_subdirectory(core/gamestate)
     add_subdirectory(core/serialization)
     add_subdirectory(core/session)
+    add_subdirectory(core/telemetry)
 
     file(GLOB_RECURSE CORE_SOURCES
         "core/interfaces/*.cpp"
@@ -441,6 +470,7 @@ else()
         $<TARGET_OBJECTS:coreengine_gamestate>
         $<TARGET_OBJECTS:coreengine_serialization>
         $<TARGET_OBJECTS:coreengine_session>
+        $<TARGET_OBJECTS:coreengine_telemetry>
     )
     target_include_directories(coreengine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 

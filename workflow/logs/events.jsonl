@@ -1,0 +1,5 @@
+{"at": "2026-12-10T11:41:20Z", "action": "init", "feature_id": "headless-telemetry", "state": "PREFLIGHT", "module_id": null, "cross_cutting": true}
+{"at": "2026-12-10T11:42:01Z", "action": "advance", "feature_id": "headless-telemetry", "from_state": "PREFLIGHT", "to_state": "SPEC_READY", "high_confirmation_zone": true, "next_recommended_tier": "frontier"}
+{"at": "2026-12-10T11:42:01Z", "action": "advance", "feature_id": "headless-telemetry", "from_state": "SPEC_READY", "to_state": "IMPLEMENTING", "high_confirmation_zone": true, "next_recommended_tier": "frontier"}
+{"at": "2026-12-10T11:42:01Z", "action": "advance", "feature_id": "headless-telemetry", "from_state": "IMPLEMENTING", "to_state": "VERIFYING", "high_confirmation_zone": true, "next_recommended_tier": "frontier"}
+{"at": "2026-12-10T11:42:01Z", "action": "advance", "feature_id": "headless-telemetry", "from_state": "VERIFYING", "to_state": "REVIEWING", "high_confirmation_zone": true, "next_recommended_tier": "frontier"}
