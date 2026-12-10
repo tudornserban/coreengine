@@ -101,6 +101,8 @@ lib.ce_unit_spawn(eng, 1, 400.0, 450.0)
 
 See `ffi/python/engine.pyi` for grant, `ce_last_result`, and the rest of the surface.
 
+Headless sweeps use `ffi/python/playtest.py`. `Playtest.run_batch` runs seeded offline matches on the built-in reference sim. `Playtest.run_match` drives any match you implement as `MatchCallbacks` (the flat stand-in for `IDeterministicMatch`). `Engine.digest` and `Engine.verify` read the live engine. Telemetry JSON is not part of `ce_snapshot_get_json`.
+
 ## Python (cffi) — alternative
 
 `ffi.cdef` accepts **declarations only** — drop every preprocessor line (`#…`), the `extern "C" {` / `}` wrapper lines, and `#include` / `#define` macros from `ffi/c_api.h`.
@@ -245,4 +247,11 @@ ce_unit_spawn(eng, 1, 400, 450);
 | `ce_behavior_register(name)` | **Deprecated no-op** (see limitations) |
 | `ce_behavior_register_accel(name, fn, userdata)` | Register direct-acceleration behavior (`1` / `0`) |
 | `ce_version()` | Engine version string |
-| `ce_ffi_version()` | FFI package version (`CE_FFI_VERSION`) |
+| `ce_ffi_version()` | FFI package version (`CE_FFI_VERSION`, currently 1.5.0) |
+| `ce_telemetry_set_enabled(engine, enabled)` | Opt-in tick trace. Off by default. Not stored in the canonical snapshot |
+| `ce_telemetry_is_enabled(engine)` | 1 when capture is on |
+| `ce_telemetry_set_metric(engine, name, value)` | Finite custom digest scalar. Requires capture on |
+| `ce_match_digest_json(engine, buf, size)` | `MatchDigest` JSON for the live engine |
+| `ce_determinism_verify(engine, interval, out)` | Resimulate from `CaptureCanonicalState`, then restore. 1 = passed |
+| `ce_batch_run(config, buf, size)` | Seeded offline batch on the reference match. JSON report |
+| `ce_batch_run_match(ops, config, buf, size)` | Same batch through `CE_MatchOps` callbacks. NULL ops uses the reference match |

@@ -19,6 +19,7 @@ _MODULE_LAYERS: dict[str, str] = {
     "core.influence.types": "Foundation",
     "core.logging": "Foundation",
     "core.session": "Systems",
+    "core.telemetry": "Systems",
     "core.interfaces": "Contracts",
     "core.ai": "Systems",
     "core.influence": "Systems",
@@ -63,6 +64,7 @@ INCLUDE_ENFORCED_MODULES = frozenset(
         "core.combat",
         "core.gamestate",
         "core.session",
+        "core.telemetry",
     }
 )
 

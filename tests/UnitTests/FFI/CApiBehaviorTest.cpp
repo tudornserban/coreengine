@@ -263,6 +263,6 @@ TEST_F(CApiBehaviorTest, ThrowingCallbackDoesNotEscapeEngineUpdate) {
     EXPECT_EQ(FloatBits(st.vy), FloatBits(0.0f));
 }
 
-TEST_F(CApiBehaviorTest, FfiVersionIs140) {
-    EXPECT_STREQ(ce_ffi_version(), "1.4.0");
+TEST_F(CApiBehaviorTest, FfiVersionIs150) {
+    EXPECT_STREQ(ce_ffi_version(), "1.5.0");
 }

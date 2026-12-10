@@ -14,6 +14,7 @@
     "core.map",
     "core.math",
     "core.serialization",
-    "core.session"
+    "core.session",
+    "core.telemetry"
   ]
 }

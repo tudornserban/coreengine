@@ -5,6 +5,15 @@ Each entry links back to the originating proposal document where applicable.
 
 ---
 
+## 2026-12-10 — Headless telemetry, digest, and determinism batch
+
+- New `core.telemetry` module: opt-in `TelemetrySink` / `EventTraceBuffer`, `MatchDigest` JSON, `VerifyDeterminism`, and `RunBatch` for `PlayMode::OfflineResolution`.
+- Digest and trace stay outside `CaptureCanonicalState`. Plan and reference-match randomness uses `DeterministicRNG`.
+- FFI **1.5.0**: `ce_telemetry_set_enabled`, `ce_telemetry_set_metric`, `ce_match_digest_json`, `ce_determinism_verify`, `ce_batch_run`, `ce_batch_run_match`.
+- Python helper: `ffi/python/playtest.py`.
+
+---
+
 ## 2026-11-18 — macOS, Windows, and Android host builds
 
 - CMake detects `COREENGINE_TARGET_PLATFORM` (`linux`, `macos`, `windows`, `android`, plus the existing Emscripten recipe).
