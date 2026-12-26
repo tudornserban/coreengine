@@ -1,29 +1,29 @@
 {
   "schema_version": 2,
   "project_id": "coreengine",
-  "generated_at_utc": "2026-12-26T12:24:09Z",
-  "entries_count": 34,
+  "generated_at_utc": "2026-12-26T14:56:21Z",
+  "entries_count": 38,
   "entries": [
     {
       "path": "docs/agentic/BUILD_INTEGRATION.md",
       "title": "Full-engine build integration gate",
       "priority": 2,
       "tag": "agentic",
-      "bytes": 5154
+      "bytes": 5365
     },
     {
       "path": "docs/agentic/DEPENDENCY_POLICY.md",
       "title": "Module dependency policy (draft)",
       "priority": 2,
       "tag": "agentic",
-      "bytes": 2494
+      "bytes": 2530
     },
     {
       "path": "docs/agentic/INVENTORY.md",
       "title": "CoreEngine \u2014 Phase 0 Inventory",
       "priority": 2,
       "tag": "agentic",
-      "bytes": 11556
+      "bytes": 11872
     },
     {
       "path": "docs/agentic/PHASE2_INFLUENCE.md",
@@ -107,7 +107,7 @@
       "title": "Agentic workflow (CoreEngine)",
       "priority": 2,
       "tag": "agentic",
-      "bytes": 3789
+      "bytes": 3969
     },
     {
       "path": "docs/agentic/manifest.schema.json",
@@ -215,11 +215,18 @@
       "bytes": 788
     },
     {
+      "path": "docs/agentic/modules/core.telemetry.module.json",
+      "title": "core.telemetry.module",
+      "priority": 2,
+      "tag": "agentic",
+      "bytes": 877
+    },
+    {
       "path": "docs/agentic/modules/registry.json",
       "title": "registry",
       "priority": 2,
       "tag": "agentic",
-      "bytes": 338
+      "bytes": 360
     },
     {
       "path": "specs/godot-contextual-tooltips/spec.md",
@@ -233,7 +240,28 @@
       "title": "state",
       "priority": 3,
       "tag": "specs",
-      "bytes": 847
+      "bytes": 1272
+    },
+    {
+      "path": "specs/headless-telemetry/result-handoff.json",
+      "title": "result handoff",
+      "priority": 3,
+      "tag": "specs",
+      "bytes": 1818
+    },
+    {
+      "path": "specs/headless-telemetry/state.json",
+      "title": "state",
+      "priority": 3,
+      "tag": "specs",
+      "bytes": 1115
+    },
+    {
+      "path": "specs/headless-telemetry/task-handoff.json",
+      "title": "task handoff",
+      "priority": 3,
+      "tag": "specs",
+      "bytes": 2137
     },
     {
       "path": "workflow/project.yaml",

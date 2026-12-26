@@ -1,0 +1,47 @@
+{
+  "handoff_schema": "ResultHandoff",
+  "schema_version": 2,
+  "feature_id": "headless-telemetry",
+  "run_id": "headless-telemetry-implement",
+  "state": "VERIFYING",
+  "from_role": "implementer",
+  "to_role": "reviewer",
+  "created_at": "2026-12-10T11:42:00Z",
+  "status": "success",
+  "summary": "Added core.telemetry (opt-in trace, MatchDigest, VerifyDeterminism, RunBatch, ReferenceMatch) and FFI 1.5.0 batch/digest/verify entry points plus ffi/python/playtest.py. Digest JSON is outside CaptureCanonicalState. core/interfaces was not changed. Randomness in the new plans and reference match uses DeterministicRNG.",
+  "files_modified": [
+    "core/telemetry/",
+    "docs/agentic/modules/core.telemetry.module.json",
+    "docs/agentic/modules/registry.json",
+    "ffi/c_api.h",
+    "ffi/c_api.cpp",
+    "ffi/python/playtest.py",
+    "tests/UnitTests/Telemetry/",
+    "tests/IntegrationTests/TelemetryPlaytestTest.cpp"
+  ],
+  "commands_executed": [
+    {
+      "command": "./scripts/run-telemetry-module-tests.sh",
+      "exit_code": 0
+    },
+    {
+      "command": "./scripts/check-module-deps.sh",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/test_check_module_deps.py",
+      "exit_code": 0
+    },
+    {
+      "command": "cmake -S . -B build -G Ninja -DBUILD_TESTS=ON -DBUILD_FFI=ON && cmake --build build --parallel && ctest --test-dir build --output-on-failure",
+      "exit_code": 0
+    }
+  ],
+  "assumptions": [
+    "Cross-cutting is required because ffi/ is the foreign ABI and is outside the new module path.",
+    "BotPlayer::TrySpawn stays on RTSGameState. Offline batches copy the six Genome weights into DecisionPlan commands.",
+    "Tudor memory MCP was unavailable, so no preference citations were loaded."
+  ],
+  "module_id": "core.telemetry",
+  "preference_citations": []
+}

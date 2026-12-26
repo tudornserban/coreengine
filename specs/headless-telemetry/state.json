@@ -1,0 +1,47 @@
+{
+  "schema_version": 2,
+  "feature_id": "headless-telemetry",
+  "epic_id": "epic-default",
+  "state": "REVIEWING",
+  "task_difficulty": "high",
+  "module_id": null,
+  "cross_cutting": true,
+  "high_confirmation_zone": true,
+  "debug_retry_count": 0,
+  "review_fail_count": 0,
+  "wrong_assumptions_total": 0,
+  "created_at": "2026-12-10T11:41:20Z",
+  "updated_at": "2026-12-10T11:42:01Z",
+  "history": [
+    {
+      "at": "2026-12-10T11:41:20Z",
+      "action": "init",
+      "to_state": "PREFLIGHT"
+    },
+    {
+      "at": "2026-12-10T11:42:01Z",
+      "action": "advance",
+      "from_state": "PREFLIGHT",
+      "to_state": "SPEC_READY"
+    },
+    {
+      "at": "2026-12-10T11:42:01Z",
+      "action": "advance",
+      "from_state": "SPEC_READY",
+      "to_state": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-10T11:42:01Z",
+      "action": "advance",
+      "from_state": "IMPLEMENTING",
+      "to_state": "VERIFYING"
+    },
+    {
+      "at": "2026-12-10T11:42:01Z",
+      "action": "advance",
+      "from_state": "VERIFYING",
+      "to_state": "REVIEWING"
+    }
+  ],
+  "next_recommended_tier": "frontier"
+}

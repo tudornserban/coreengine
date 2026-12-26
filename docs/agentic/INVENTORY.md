@@ -8,7 +8,7 @@
 
 ## 1. Logical modules under `core/`
 
-Registry: [modules/registry.json](modules/registry.json) (14 modules). Subfolders `Behaviors/`, `Conditions/`, and `MapComponents/` belong to their parent module.
+Registry: [modules/registry.json](modules/registry.json) (15 modules). Subfolders `Behaviors/`, `Conditions/`, and `MapComponents/` belong to their parent module.
 
 | Module ID | Path | Role | OBJECT lib | Include enforced |
 |-----------|------|------|------------|------------------|
@@ -24,6 +24,7 @@ Registry: [modules/registry.json](modules/registry.json) (14 modules). Subfolder
 | `core.combat` | `core/combat/` | Selection, commands, explosions, dual-mode `CombatManager` | yes | yes |
 | `core.serialization` | `core/serialization/` | JSON snapshot serializer | yes | yes |
 | `core.session` | `core/session/` | Lobby, offline resolution, online lockstep | yes | yes |
+| `core.telemetry` | `core/telemetry/` | Headless trace, digest, determinism fuzz, offline batch | yes | yes |
 | `core.gamestate` | `core/gamestate/` | `RTSGameState` hub, `RTSUnit` | yes | yes |
 | `core.ai_advanced` | `core/ai_advanced/` | Genome / bot trainer (experimental) | *(in monolithic glob)* | **manifest only** |
 
@@ -73,7 +74,7 @@ ctest --output-on-failure
 python3 scripts/test_check_module_deps.py
 ```
 
-### Standalone module runners (12)
+### Standalone module runners (13)
 
 | Script | Module |
 |--------|--------|
@@ -89,6 +90,7 @@ python3 scripts/test_check_module_deps.py
 | `./scripts/run-collision-module-tests.sh` | `core.collision` |
 | `./scripts/run-combat-module-tests.sh` | `core.combat` |
 | `./scripts/run-session-module-tests.sh` | `core.session` |
+| `./scripts/run-telemetry-module-tests.sh` | `core.telemetry` |
 
 There is **no** `run-gamestate-module-tests.sh`; validate `core.gamestate` via full `ctest` and manifest include rules.
 
@@ -155,6 +157,7 @@ See committed [docs/deps/graph.json](../deps/graph.json) and [SUMMARY.md](../dep
 | `core.gamestate` | `GamestateModuleHeaderCompileTest`, `RTSGameStateNonRTSUnitGateTest`, `RTSGameStateCharacterizationTest` | `DeterminismTest`; **no** standalone runner |
 | `core.serialization` | `SerializationModuleHeaderCompileTest`, `GameStateSerializerCharacterizationTest`, `GameStateSerializerSnapshotFakeTest` | Standalone runner |
 | `core.session` | `SessionTest`, `SessionHeaderCompileTest` | Standalone runner |
+| `core.telemetry` | `TelemetryModuleTest`, `TelemetryHeaderCompileTest` | `TelemetryPlaytestTest` (full engine + FFI); standalone runner |
 | `core.interfaces` | `InterfacesModuleHeaderCompileTest`, `IGameLogicRendererDefaultSnapshotTest`, `GameStateInterfaceForwardCompileTest` | Standalone runner |
 | `core.ai_advanced` | — | Manifest only |
 

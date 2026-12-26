@@ -33,6 +33,7 @@ Deeper reading: [Architecture](docs/ARCHITECTURE.md) · [Determinism](docs/DETER
 | `core.serialization` | [core/serialization](core/serialization/MODULE.md) | `GameStateSerializer`: diagnostic JSON (`CoreEngine-JSON-v1`). `Deserialize` stays unsupported. Restorable state is the gamestate canonical snapshot |
 | `core.logging` | [core/logging](core/logging/MODULE.md) | Singleton `VenusWars::Logging::Logger` with levels, optional file output, `LOG_DEBUG…LOG_FATAL` macros |
 | `core.session` | [core/session](core/session/MODULE.md) | Lobby and client-server session for DynamicGo, AscendantExpanse, ZodiacWars, and VenusWars. Offline resolution, online lockstep, and an opaque `MatchSetup`. No sockets in `core/` |
+| `core.telemetry` | [core/telemetry](core/telemetry/MODULE.md) | Opt-in tick trace, `MatchDigest` JSON, determinism rollback fuzz, and seeded `OfflineResolution` batches. Digest is not part of the canonical snapshot |
 | `core.interfaces` | [core/interfaces](core/interfaces/MODULE.md) | The abstract contracts (next section); header-only |
 | `core.ai_advanced` | `core/ai_advanced/` | Experimental: `Genome`, `BotPlayer`, `GeneticTrainer` (no MODULE.md, includes not enforced) |
 
@@ -52,6 +53,7 @@ graph TD
   ser[core.serialization] --> gs & ifc
   adv[core.ai_advanced] -.-> gs
   session[core.session]
+  telemetry[core.telemetry] --> session & math
 ```
 
 ## Interfaces

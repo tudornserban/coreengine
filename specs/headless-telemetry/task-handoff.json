@@ -1,0 +1,55 @@
+{
+  "handoff_schema": "TaskHandoff",
+  "schema_version": 2,
+  "feature_id": "headless-telemetry",
+  "epic_id": "epic-default",
+  "run_id": "headless-telemetry-implement",
+  "state": "IMPLEMENTING",
+  "from_role": "coordinator",
+  "to_role": "implementer",
+  "created_at": "2026-12-10T11:41:20Z",
+  "task_difficulty": "high",
+  "recommended_tier": "frontier",
+  "routing_rationale": "New core.telemetry module plus ffi/ C ABI. Cross-cutting because Python cannot include the C++ types. core/interfaces is unchanged.",
+  "context_pack": "deep",
+  "objective": "Add an opt-in headless trace, MatchDigest JSON, determinism rollback fuzz, and OfflineResolution batch runner, with a flat C API and Python helper.",
+  "scope": {
+    "read_files": [
+      "docs/agentic/modules/registry.json",
+      "core/session/IDeterministicMatch.h",
+      "core/session/OfflineResolver.h",
+      "core/math/DeterministicRNG.h",
+      "ffi/c_api.h",
+      "platform/null/NullRenderer.h"
+    ],
+    "allowed_write_paths": [
+      "core/telemetry/",
+      "docs/agentic/modules/core.telemetry.module.json",
+      "docs/agentic/modules/registry.json",
+      "docs/deps/",
+      "ffi/",
+      "tests/UnitTests/Telemetry/",
+      "tests/IntegrationTests/TelemetryPlaytestTest.cpp",
+      "scripts/run-telemetry-module-tests.sh",
+      "scripts/check_module_deps.py",
+      "CMakeLists.txt",
+      "specs/headless-telemetry/"
+    ],
+    "forbidden_paths": [
+      "core/interfaces/",
+      "platform/sdl2/",
+      "platform/raylib/",
+      "platform/unreal/"
+    ]
+  },
+  "acceptance_criteria": [
+    "TelemetrySink records nothing while disabled.",
+    "MatchDigest JSON is not written into CaptureCanonicalState.",
+    "VerifyDeterminism fails closed on rollback hash mismatch, rejected restore, non-finite kinematics, and invalid territory totals.",
+    "RunBatch emits PlayMode OfflineResolution JSON and top-K outlier kinds.",
+    "ce_batch_run and ce_batch_run_match return that JSON. ce_determinism_verify restores the live engine.",
+    "check-module-deps and ctest with BUILD_TESTS and BUILD_FFI pass."
+  ],
+  "module_id": null,
+  "cross_cutting": true
+}

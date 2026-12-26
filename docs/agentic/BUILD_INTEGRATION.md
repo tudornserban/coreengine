@@ -87,3 +87,5 @@ GitHub mirror PR merges do not sync to GitLab `gamedev4680743/coreengine`.
 **`core.influence.types`** — split foundation module with `./scripts/run-influence-types-module-tests.sh` (local full gate only; not a separate CI job yet).
 
 **`core.ai_advanced`** — manifest entry only; no include enforcement and no standalone runner.
+
+**`core.telemetry`** — headless trace, `MatchDigest`, determinism fuzz, and offline batch runner. Include enforcement is on. `./scripts/run-telemetry-module-tests.sh`. C ABI and Python helper live in `ffi/`.
