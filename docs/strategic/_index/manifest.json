@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "project_id": "coreengine",
-  "generated_at_utc": "2026-12-03T19:37:56Z",
-  "entries_count": 32,
+  "generated_at_utc": "2026-12-26T12:24:09Z",
+  "entries_count": 34,
   "entries": [
     {
       "path": "docs/agentic/BUILD_INTEGRATION.md",
@@ -220,6 +220,20 @@
       "priority": 2,
       "tag": "agentic",
       "bytes": 338
+    },
+    {
+      "path": "specs/godot-contextual-tooltips/spec.md",
+      "title": "Godot 4 Contextual Tooltips Addon (`platform/godot/addons/coreengine_tooltips/`)",
+      "priority": 3,
+      "tag": "specs",
+      "bytes": 3445
+    },
+    {
+      "path": "specs/godot-contextual-tooltips/state.json",
+      "title": "state",
+      "priority": 3,
+      "tag": "specs",
+      "bytes": 847
     },
     {
       "path": "workflow/project.yaml",

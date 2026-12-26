@@ -4,7 +4,7 @@ A C++17 simulation core for 2D RTS-style games: units, steering AI, collision, a
 
 ```
 core/        engine modules (pure C++17 + STL; no SDL/Raylib/UE/Unity headers)
-platform/    adapter headers (sdl2, raylib, null, unreal, unity) plus platform/host for the OS target
+platform/    adapter headers (sdl2, raylib, null, unreal, unity), Godot 4 addons (godot), plus platform/host for the OS target
 cmake/       macOS, Windows, and Android toolchains (see docs/HOST_PLATFORMS.md)
 ffi/         flat C API (c_api.h) + Python / Lua binding examples
 tools/       optional SDL2 viewer under tools/viewer/ (off by default)
@@ -13,7 +13,7 @@ tests/       GoogleTest unit and integration tests (BUILD_TESTS=ON)
 docs/        architecture, porting, FFI, viewer, agentic workflow, dependency map
 ```
 
-Deeper reading: [Architecture](docs/ARCHITECTURE.md) · [Determinism](docs/DETERMINISM.md) · [Porting guide](docs/PORTING_GUIDE.md) · [Host builds](docs/HOST_PLATFORMS.md) · [FFI guide](docs/FFI_GUIDE.md) · [Viewer](docs/VIEWER.md) · [Coding guidelines](docs/CODING_GUIDELINES.md) · [Game seeds integration](docs/GAME_SEEDS_INTEGRATION.md)
+Deeper reading: [Architecture](docs/ARCHITECTURE.md) · [Determinism](docs/DETERMINISM.md) · [Porting guide](docs/PORTING_GUIDE.md) · [Host builds](docs/HOST_PLATFORMS.md) · [Godot guide](docs/GODOT_INTEGRATION_GUIDE.md) · [FFI guide](docs/FFI_GUIDE.md) · [Viewer](docs/VIEWER.md) · [Coding guidelines](docs/CODING_GUIDELINES.md) · [Game seeds integration](docs/GAME_SEEDS_INTEGRATION.md)
 
 ---
 
