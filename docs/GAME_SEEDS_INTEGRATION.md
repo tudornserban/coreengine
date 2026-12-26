@@ -82,3 +82,11 @@ BehaviorFactory::Register("Scavenge-Dust",[]{ return std::make_unique<ScavengeDu
 **Location:** `GameSeeds/SwordDistrict/`
 
 Not yet assessed. When ready, evaluate which CoreEngine systems apply.
+
+---
+
+## Godot 4 UI Adapters (`platform/godot/`)
+
+Godot 4-backed games (*Rational Insanity*, *Misspellcasters*, *Sillage*, *Riot-Jam*) can reuse shared client-side addons under `platform/godot/addons/` without coupling `core/` to Godot:
+
+- `platform/godot/addons/coreengine_tooltips/` — non-blocking contextual tooltip manager (`400 ms` delay, `50 ms` sibling transfer, viewport clamping, JSON catalog + CI linter, default-ON Settings persistence, injectable `StyleBox` theming). See [GODOT_INTEGRATION_GUIDE.md](GODOT_INTEGRATION_GUIDE.md).

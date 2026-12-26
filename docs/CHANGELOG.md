@@ -5,6 +5,14 @@ Each entry links back to the originating proposal document where applicable.
 
 ---
 
+## 2026-12-26 — Godot 4 platform adapter: `coreengine_tooltips` addon
+
+- Added reusable Godot 4 contextual tooltips addon under `platform/godot/addons/coreengine_tooltips/` (`TooltipManager.gd`, `plugin.cfg`, `plugin.gd`, `README.md`) with `400 ms` hover delay, `50 ms` sibling transfer within a `200 ms` grace window, click-through `CanvasLayer`, viewport clamping, JSON catalog + `validate_catalog()` CI linter, default-ON Settings persistence, and injectable `StyleBox` theming.
+- Added standalone headless Godot test suite at `platform/godot/tests/tooltip_core_test.gd`.
+- Added [GODOT_INTEGRATION_GUIDE.md](GODOT_INTEGRATION_GUIDE.md) and linked it from `README.md` and [GAME_SEEDS_INTEGRATION.md](GAME_SEEDS_INTEGRATION.md).
+
+---
+
 ## 2026-12-10 — Headless telemetry, digest, and determinism batch
 
 - New `core.telemetry` module: opt-in `TelemetrySink` / `EventTraceBuffer`, `MatchDigest` JSON, `VerifyDeterminism`, and `RunBatch` for `PlayMode::OfflineResolution`.
