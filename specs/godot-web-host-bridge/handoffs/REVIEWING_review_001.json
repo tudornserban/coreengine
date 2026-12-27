@@ -1,0 +1,50 @@
+{
+  "handoff_schema": "ReviewHandoff",
+  "schema_version": 2,
+  "feature_id": "godot-web-host-bridge",
+  "run_id": "ce-web-bridge-impl-001",
+  "from_role": "reviewer",
+  "to_role": "coordinator",
+  "created_at": "2026-12-27T18:20:00Z",
+  "verdict": "pass",
+  "summary": "Independent read-only audit of godot-web-host-bridge passed all five CoreEngine review invariants with zero blocking defects. platform/web/CoreEngineWebHost.h is pure C++17 STL with clean extern \"C\" buffer lifetime, RFC 8259 control-character JSON escaping, trailing-CRLF stripping, null guards, and full exception containment across both registration macros. cmake/CoreEngineWebHost.cmake cleanly no-ops on non-Emscripten builds and configures single-threaded Emscripten 7.x-compatible flags without deprecated -sUSE_PTHREADS=0. platform/web/coreengine_web_host_loader.js attaches synchronously to window[globalName], uses generation counters to guard against async init/reset races, wraps ccall exceptions cleanly, and avoids unhandled promise rejections. platform/godot/addons/coreengine_web_bridge/WebHostBridge.gd uses JavaScriptBridge.get_interface() exclusively (zero eval()), handles null/unready/malformed JSON faults cleanly, and does not force a colliding autoload. Two non-blocking warnings were logged for CMake SHELL:--embed-file deduplication/relative-path normalization and inline <script> JSON '<'/'>' escaping in build_html_head_include().",
+  "invariants": {
+    "module_scope_respected": true,
+    "interface_semver_and_changelog": true,
+    "no_forbidden_cross_module_includes": true,
+    "determinism_preserved": true,
+    "tests_cover_acceptance_criteria": true
+  },
+  "findings": [
+    {
+      "severity": "warning",
+      "file": "cmake/CoreEngineWebHost.cmake",
+      "line": 73,
+      "message": "EMBED_DATA_DIR appends \"--embed-file\" and \"${CE_WEB_EMBED_DATA_DIR}@${CE_WEB_EMBED_MOUNT_PATH}\" as separate target_link_options() entries instead of \"SHELL:--embed-file \\\"${_abs_dir}@${CE_WEB_EMBED_MOUNT_PATH}\\\"\". CMake deduplicates repeated non-SHELL: link option tokens, so any consumer passing a second --embed-file via EXTRA_LINK_FLAGS would lose the second flag. Also, if a caller passes a relative EMBED_DATA_DIR, if(NOT EXISTS ...) checks relative to CMAKE_CURRENT_SOURCE_DIR while em++ resolves --embed-file relative to CMAKE_CURRENT_BINARY_DIR; resolving EMBED_DATA_DIR to an absolute path and using SHELL: prevents both issues."
+    },
+    {
+      "severity": "warning",
+      "file": "platform/godot/addons/coreengine_web_bridge/WebHostBridge.gd",
+      "line": 100,
+      "message": "build_html_head_include() interpolates JSON.stringify(config) directly into an inline <script> block without escaping '<' or '>' (e.g. config_json.replace(\"<\", \"\\\\u003c\").replace(\">\", \"\\\\u003e\")). Although inputs are export settings rather than untrusted runtime data, any value containing '</script>' would prematurely terminate the HTML <script> tag; add '<'/'>' Unicode escaping and cover escaping in platform/godot/tests/web_bridge_test.gd."
+    },
+    {
+      "severity": "note",
+      "file": "docs/GODOT_INTEGRATION_GUIDE.md",
+      "line": 134,
+      "message": "Because Emscripten modularized .wasm loading is asynchronous, Godot's _ready() can execute while window.CoreEngineWebHost.isReady() is still false and getError() is empty. Consider documenting a brief readiness-check pattern (waiting for _web_bridge.is_ready() or non-empty _web_bridge.get_error() before the first dispatch) in docs/GODOT_INTEGRATION_GUIDE.md and platform/godot/addons/coreengine_web_bridge/README.md to prevent boot-time readiness races in consumer games."
+    },
+    {
+      "severity": "note",
+      "file": "platform/web/coreengine_web_host_loader.js",
+      "line": 80,
+      "message": "Two minor runtime edge notes: (1) neither coreengine_web_host_loader.js dispatch() nor CoreEngineWebHost.h RunDispatch() clears currentError/lastError on a subsequent successful dispatch, so getError() retains an earlier transient dispatch error until reset()/init(); (2) Emscripten's ccall(..., [\"string\"], ...) allocates request strings on the WASM stack (64 KiB default on modern Emscripten), so games passing >64 KiB JSON request payloads (e.g. large save imports) should pass -sSTACK_SIZE via EXTRA_LINK_FLAGS."
+    },
+    {
+      "severity": "note",
+      "file": "specs/godot-web-host-bridge/handoffs/IMPLEMENTING_result.json",
+      "line": 65,
+      "message": "Honesty/verification note: ./scripts/check-module-deps.sh exited 1 locally solely due to the pre-existing macOS Apple Clang test in scripts/test_host_platforms.py (inside forbidden_paths), and ctest --test-dir build was skipped because core/ and ffi/ were untouched and no build/ directory existed. All platform/web, Godot headless, doc-link (44 files), and module-dep unit tests (52 tests) were freshly verified green."
+    }
+  ]
+}

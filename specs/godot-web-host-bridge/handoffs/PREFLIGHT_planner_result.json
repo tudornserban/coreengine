@@ -1,0 +1,29 @@
+{
+  "handoff_schema": "ResultHandoff",
+  "schema_version": 2,
+  "feature_id": "godot-web-host-bridge",
+  "run_id": "ce-web-bridge-plan-001",
+  "state": "PREFLIGHT",
+  "from_role": "planner",
+  "to_role": "coordinator",
+  "created_at": "2026-12-27T18:08:00Z",
+  "status": "success",
+  "summary": "Authored specs/godot-web-host-bridge/spec.md defining the reusable CoreEngine WebAssembly + Godot 4 HTML5 JSON Host Bridge across platform/web/CoreEngineWebHost.h, cmake/CoreEngineWebHost.cmake, platform/web/coreengine_web_host_loader.js, platform/godot/addons/coreengine_web_bridge/, automated native C++/Node.js/Godot headless tests, and documentation updates with zero changes to core/*, ffi/*, or CoreEngine root CMakeLists.txt.",
+  "files_modified": [
+    "specs/godot-web-host-bridge/spec.md",
+    "specs/godot-web-host-bridge/handoffs/PREFLIGHT_planner_result.json"
+  ],
+  "commands_executed": [
+    {
+      "command": "ls -la /Users/tudorserban/Work/Separate/GameSeeds/RiotJam/coreengine/platform /Users/tudorserban/Work/Separate/GameSeeds/RiotJam/coreengine/cmake && which node godot c++ || true",
+      "exit_code": 0
+    }
+  ],
+  "assumptions": [
+    "Consumer Pattern B games expose a default-constructible HostSession with Initialize(const std::string&, std::string*) and HandleCommandJson(const std::string&, bool*), or use COREENGINE_REGISTER_WEB_HOST_FUNCS for custom signatures.",
+    "Emscripten SDK is optional on desktop CI runners; native C++ ABI tests, Node.js loader tests, Godot headless bridge tests, and CMake non-Emscripten no-op verification run without emcc installed.",
+    "Godot 4.x Web exports run single-threaded without SharedArrayBuffer/COOP/COEP headers on itch.io, so coreengine_add_web_host enforces -sUSE_PTHREADS=0 and CoreWebHostBridge uses JavaScriptBridge.get_interface() without eval()."
+  ],
+  "blockers": [],
+  "module_id": null
+}

@@ -1,0 +1,56 @@
+{
+  "handoff_schema": "TaskHandoff",
+  "schema_version": 2,
+  "feature_id": "godot-web-host-bridge",
+  "epic_id": "platform-godot-web",
+  "run_id": "ce-web-bridge-plan-001",
+  "state": "PREFLIGHT",
+  "from_role": "coordinator",
+  "to_role": "planner",
+  "created_at": "2026-12-27T18:06:00Z",
+  "task_difficulty": "medium",
+  "recommended_tier": "balanced",
+  "routing_rationale": "difficulty=medium->balanced; role_min(planner)=balanced",
+  "context_pack": "standard",
+  "objective": "Author specs/godot-web-host-bridge/spec.md for a generic, reusable CoreEngine WebAssembly + Godot 4 HTML5 JSON Host Bridge adapter (platform/web/, cmake/CoreEngineWebHost.cmake, platform/godot/addons/coreengine_web_bridge/) so any Pattern B CoreEngine + Godot 4 game (Riot-Jam, Rational Insanity, Misspellcasters, VenusWars, etc.) can compile its C++ HostSession to Emscripten WASM and run in-browser on itch.io with zero custom engine builds, zero SharedArrayBuffer/COOP headers, and zero changes to core/* or ffi/*.",
+  "scope": {
+    "read_files": [
+      "AGENTS.md",
+      "workflow/project.yaml",
+      "specs/godot-contextual-tooltips/spec.md",
+      "docs/GODOT_INTEGRATION_GUIDE.md",
+      "docs/GAME_SEEDS_INTEGRATION.md",
+      "docs/CHANGELOG.md",
+      "README.md",
+      "cmake/CoreEnginePlatform.cmake",
+      "platform/host/HostPlatform.h",
+      "platform/godot/addons/coreengine_tooltips/plugin.cfg",
+      "platform/godot/addons/coreengine_tooltips/plugin.gd",
+      "platform/godot/tests/project.godot",
+      "platform/godot/tests/tooltip_core_test.gd"
+    ],
+    "allowed_write_paths": [
+      "specs/godot-web-host-bridge/spec.md",
+      "specs/godot-web-host-bridge/handoffs/PREFLIGHT_planner_result.json"
+    ],
+    "forbidden_paths": [
+      "core/",
+      "ffi/",
+      "platform/",
+      "cmake/",
+      "docs/",
+      "CMakeLists.txt",
+      "specs/godot-web-host-bridge/state.json"
+    ]
+  },
+  "acceptance_criteria": [
+    "spec.md specifies zero changes to core/*, ffi/*, or CoreEngine CMakeLists.txt",
+    "spec.md designs platform/web/CoreEngineWebHost.h (header-only C ABI: coreengine_web_host_init, coreengine_web_host_last_error, coreengine_web_host_dispatch, coreengine_web_host_reset, plus COREENGINE_REGISTER_JSON_WEB_HOST(SessionClass) and COREENGINE_REGISTER_WEB_HOST_FUNCS(...) macros, natively testable without Emscripten)",
+    "spec.md designs cmake/CoreEngineWebHost.cmake (coreengine_add_web_host helper configuring Emscripten MODULARIZE, EXPORT_NAME, EXPORTED_FUNCTIONS, EXPORTED_RUNTIME_METHODS, ALLOW_MEMORY_GROWTH, --embed-file, and no-pthreads single-threaded itch.io compatibility)",
+    "spec.md designs platform/web/coreengine_web_host_loader.js (browser JS loader exposing window.CoreEngineWebHost with isReady, getError, dispatch, reset, configurable via window.COREENGINE_WEB_HOST_CONFIG)",
+    "spec.md designs platform/godot/addons/coreengine_web_bridge/ (plugin.cfg, plugin.gd, WebHostBridge.gd using JavaScriptBridge.get_interface with mockable transport for headless testing, README.md)",
+    "spec.md specifies automated tests: native C++ unit test verifying CoreEngineWebHost.h C ABI, platform/godot/tests/web_bridge_test.gd verifying WebHostBridge.gd via Godot headless, and Node.js JS loader contract test",
+    "spec.md specifies doc updates: docs/GODOT_INTEGRATION_GUIDE.md, README.md, docs/GAME_SEEDS_INTEGRATION.md, docs/CHANGELOG.md, and kb-index manifest refresh"
+  ],
+  "prior_feedback_path": null
+}

@@ -1,0 +1,88 @@
+{
+  "handoff_schema": "ResultHandoff",
+  "schema_version": 2,
+  "feature_id": "godot-web-host-bridge",
+  "run_id": "ce-web-bridge-impl-001",
+  "state": "IMPLEMENTING",
+  "from_role": "implementer",
+  "to_role": "coordinator",
+  "created_at": "2026-12-27T18:15:30Z",
+  "status": "success",
+  "summary": "Implemented the CoreEngine WebAssembly + Godot 4 HTML5 JSON Host Bridge via micro-TDD: (1) header-only C++17 ABI in platform/web/CoreEngineWebHost.h (COREENGINE_REGISTER_JSON_WEB_HOST and COREENGINE_REGISTER_WEB_HOST_FUNCS with JSON error escaping, trailing-newline stripping, null guards, and exception safety); (2) cmake/CoreEngineWebHost.cmake (coreengine_add_web_host single-threaded Emscripten target helper with clean non-Emscripten no-op); (3) zero-dependency browser/Node loader platform/web/coreengine_web_host_loader.js exposing window.CoreEngineWebHost; (4) Godot 4 addon platform/godot/addons/coreengine_web_bridge/ (CoreWebHostBridge using JavaScriptBridge.get_interface() with zero JavaScriptBridge.eval() and headless mock support); (5) full standalone test suites (test_web_host_abi.cpp for both macros, test_loader.mjs, web_bridge_test.gd) plus an end-to-end Emscripten 7.0.5 WASM + JS loader smoke test in /tmp; (6) docs updated across platform/web/README.md, docs/GODOT_INTEGRATION_GUIDE.md, docs/GAME_SEEDS_INTEGRATION.md, README.md, docs/CHANGELOG.md, and docs/strategic/_index/manifest.json refreshed via kb-index. Zero edits to core/*, ffi/*, CMakeLists.txt, scripts/*, or coreengine_tooltips/*.",
+  "files_modified": [
+    "platform/web/CoreEngineWebHost.h",
+    "platform/web/coreengine_web_host_loader.js",
+    "platform/web/README.md",
+    "platform/web/tests/test_web_host_abi.cpp",
+    "platform/web/tests/test_loader.mjs",
+    "cmake/CoreEngineWebHost.cmake",
+    "platform/godot/addons/coreengine_web_bridge/plugin.cfg",
+    "platform/godot/addons/coreengine_web_bridge/plugin.gd",
+    "platform/godot/addons/coreengine_web_bridge/WebHostBridge.gd",
+    "platform/godot/addons/coreengine_web_bridge/README.md",
+    "platform/godot/tests/web_bridge_test.gd",
+    "docs/GODOT_INTEGRATION_GUIDE.md",
+    "docs/GAME_SEEDS_INTEGRATION.md",
+    "docs/CHANGELOG.md",
+    "README.md",
+    "docs/strategic/_index/manifest.json"
+  ],
+  "commands_executed": [
+    {
+      "command": "c++ -std=c++17 -Wall -Wextra -Werror -I. platform/web/tests/test_web_host_abi.cpp -o /tmp/test_web_host_abi && /tmp/test_web_host_abi",
+      "exit_code": 0
+    },
+    {
+      "command": "c++ -std=c++17 -Wall -Wextra -Werror -DCOREENGINE_TEST_FUNCS_MACRO -I. platform/web/tests/test_web_host_abi.cpp -o /tmp/test_web_host_funcs_abi && /tmp/test_web_host_funcs_abi",
+      "exit_code": 0
+    },
+    {
+      "command": "node platform/web/tests/test_loader.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "godot --headless --path platform/godot/tests -s res://web_bridge_test.gd",
+      "exit_code": 0
+    },
+    {
+      "command": "godot --headless --path platform/godot/tests -s res://tooltip_core_test.gd",
+      "exit_code": 0
+    },
+    {
+      "command": "cmake -P /dev/stdin (include cmake/CoreEngineWebHost.cmake + coreengine_add_web_host no-op check)",
+      "exit_code": 0
+    },
+    {
+      "command": "emcmake cmake + cmake --build + node E2E smoke test in /tmp/ce_web_smoke2 (Emscripten 7.0.5 + coreengine_web_host_loader.js)",
+      "exit_code": 0
+    },
+    {
+      "command": "./scripts/check-module-deps.sh",
+      "exit_code": 1
+    },
+    {
+      "command": "python3 scripts/test_check_module_deps.py",
+      "exit_code": 0
+    },
+    {
+      "command": "./scripts/check_docs_links.py",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/test_check_docs_links.py",
+      "exit_code": 0
+    },
+    {
+      "command": "AGENT_WORKFLOW_ROOT=/Users/tudorserban/Work/Separate/AgentWorkflowAdaptations python3 scripts/workflow.py kb-index",
+      "exit_code": 0
+    }
+  ],
+  "assumptions": [
+    "core/ and ffi/ were untouched and no pre-existing build/ directory existed in the coreengine workspace, so ctest --test-dir build was not run.",
+    "cmake/CoreEngineWebHost.cmake omits the deprecated -sUSE_PTHREADS=0 flag (which Emscripten 7.0.5 warns on via -Wdeprecated) and relies on Emscripten's single-threaded default (no -pthread), verified warning-free via a real Emscripten 7.0.5 build + Node.js E2E smoke test.",
+    "./scripts/check-module-deps.sh exited 1 solely due to a pre-existing macOS-host failure in scripts/test_host_platforms.py (PlatformProbeTest.test_header_macro_precedence name='linux' fails because Apple Clang on macOS predefines __APPLE__ ahead of -D__linux__). All module manifests (15), dependency map checks, include boundary checks, standalone link checks, check_docs_links.py (44 markdown files), test_check_docs_links.py (9 tests), and test_check_platform_stub_options.py (12 tests) inside check-module-deps.sh passed. scripts/ is in forbidden_paths and was not modified."
+  ],
+  "blockers": [],
+  "telemetry_path": "workflow/logs/ce-web-bridge-impl-001-telemetry.json",
+  "module_id": null
+}
