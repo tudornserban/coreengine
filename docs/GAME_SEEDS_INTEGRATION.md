@@ -85,8 +85,10 @@ Not yet assessed. When ready, evaluate which CoreEngine systems apply.
 
 ---
 
-## Godot 4 UI Adapters (`platform/godot/`)
+## Godot 4 & Web Adapters (`platform/godot/`, `platform/web/`)
 
-Godot 4-backed games (*Rational Insanity*, *Misspellcasters*, *Sillage*, *Riot-Jam*) can reuse shared client-side addons under `platform/godot/addons/` without coupling `core/` to Godot:
+Godot 4-backed games (*Rational Insanity*, *Misspellcasters*, *Sillage*, *Riot-Jam*) can reuse shared client-side and WebAssembly adapters without coupling `core/` to Godot or browser APIs:
 
 - `platform/godot/addons/coreengine_tooltips/` — non-blocking contextual tooltip manager (`400 ms` delay, `50 ms` sibling transfer, viewport clamping, JSON catalog + CI linter, default-ON Settings persistence, injectable `StyleBox` theming). See [GODOT_INTEGRATION_GUIDE.md](GODOT_INTEGRATION_GUIDE.md).
+- `platform/godot/addons/coreengine_web_bridge/` — Godot 4 HTML5 `JavaScriptBridge` adapter (`CoreWebHostBridge`) for Pattern B JSON-over-WASM hosts with zero `JavaScriptBridge.eval()` and headless mock support. See [GODOT_INTEGRATION_GUIDE.md](GODOT_INTEGRATION_GUIDE.md).
+- `platform/web/` + `cmake/CoreEngineWebHost.cmake` — header-only C++17 Emscripten JSON host ABI (`CoreEngineWebHost.h`), single-threaded CMake target helper (`coreengine_add_web_host`), and browser/Node JS loader (`coreengine_web_host_loader.js`) for itch.io builds with zero `SharedArrayBuffer` / COOP / COEP headers. See [`platform/web/README.md`](../platform/web/README.md).

@@ -4,8 +4,8 @@ A C++17 simulation core for 2D RTS-style games: units, steering AI, collision, a
 
 ```
 core/        engine modules (pure C++17 + STL; no SDL/Raylib/UE/Unity headers)
-platform/    adapter headers (sdl2, raylib, null, unreal, unity), Godot 4 addons (godot), plus platform/host for the OS target
-cmake/       macOS, Windows, and Android toolchains (see docs/HOST_PLATFORMS.md)
+platform/    adapter headers (sdl2, raylib, null, unreal, unity), WebAssembly JSON host bridge (web), Godot 4 addons (godot), plus platform/host for the OS target
+cmake/       macOS, Windows, and Android toolchains (see docs/HOST_PLATFORMS.md) plus CoreEngineWebHost.cmake for Emscripten web hosts
 ffi/         flat C API (c_api.h) + Python / Lua binding examples
 tools/       optional SDL2 viewer under tools/viewer/ (off by default)
 scripts/     module manifest checks, per-module test runners, FFI verify

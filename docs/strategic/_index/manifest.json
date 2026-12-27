@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "project_id": "coreengine",
-  "generated_at_utc": "2026-12-26T14:56:21Z",
-  "entries_count": 38,
+  "generated_at_utc": "2026-12-27T18:14:21Z",
+  "entries_count": 42,
   "entries": [
     {
       "path": "docs/agentic/BUILD_INTEGRATION.md",
@@ -236,11 +236,39 @@
       "bytes": 3445
     },
     {
-      "path": "specs/godot-contextual-tooltips/state.json",
+      "path": "specs/godot-web-host-bridge/handoffs/PREFLIGHT_planner.json",
+      "title": "PREFLIGHT planner",
+      "priority": 3,
+      "tag": "specs",
+      "bytes": 3460
+    },
+    {
+      "path": "specs/godot-web-host-bridge/handoffs/PREFLIGHT_planner_result.json",
+      "title": "PREFLIGHT planner result",
+      "priority": 3,
+      "tag": "specs",
+      "bytes": 1874
+    },
+    {
+      "path": "specs/godot-web-host-bridge/handoffs/SPEC_READY_implementer.json",
+      "title": "SPEC READY implementer",
+      "priority": 3,
+      "tag": "specs",
+      "bytes": 3844
+    },
+    {
+      "path": "specs/godot-web-host-bridge/spec.md",
+      "title": "CoreEngine WebAssembly + Godot 4 HTML5 JSON Host Bridge",
+      "priority": 3,
+      "tag": "specs",
+      "bytes": 19252
+    },
+    {
+      "path": "specs/godot-web-host-bridge/state.json",
       "title": "state",
       "priority": 3,
       "tag": "specs",
-      "bytes": 1272
+      "bytes": 849
     },
     {
       "path": "specs/headless-telemetry/result-handoff.json",

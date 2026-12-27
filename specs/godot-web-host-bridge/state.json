@@ -1,0 +1,53 @@
+{
+  "schema_version": 2,
+  "feature_id": "godot-web-host-bridge",
+  "epic_id": "platform-godot-web",
+  "state": "FEATURE_READY",
+  "task_difficulty": "medium",
+  "module_id": null,
+  "cross_cutting": true,
+  "high_confirmation_zone": false,
+  "debug_retry_count": 0,
+  "review_fail_count": 0,
+  "wrong_assumptions_total": 0,
+  "created_at": "2026-12-27T18:05:33Z",
+  "updated_at": "2026-12-27T18:18:34Z",
+  "history": [
+    {
+      "at": "2026-12-27T18:05:33Z",
+      "action": "init",
+      "to_state": "PREFLIGHT"
+    },
+    {
+      "at": "2026-12-27T18:08:51Z",
+      "action": "advance",
+      "from_state": "PREFLIGHT",
+      "to_state": "SPEC_READY"
+    },
+    {
+      "at": "2026-12-27T18:09:08Z",
+      "action": "advance",
+      "from_state": "SPEC_READY",
+      "to_state": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T18:15:52Z",
+      "action": "advance",
+      "from_state": "IMPLEMENTING",
+      "to_state": "VERIFYING"
+    },
+    {
+      "at": "2026-12-27T18:15:54Z",
+      "action": "advance",
+      "from_state": "VERIFYING",
+      "to_state": "REVIEWING"
+    },
+    {
+      "at": "2026-12-27T18:18:34Z",
+      "action": "advance",
+      "from_state": "REVIEWING",
+      "to_state": "FEATURE_READY"
+    }
+  ],
+  "next_recommended_tier": "balanced"
+}

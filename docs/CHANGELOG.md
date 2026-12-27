@@ -5,6 +5,16 @@ Each entry links back to the originating proposal document where applicable.
 
 ---
 
+## 2026-12-27 — WebAssembly JSON host bridge & Godot 4 `coreengine_web_bridge` addon
+
+- Added header-only C++17 WebAssembly JSON host ABI in [`platform/web/CoreEngineWebHost.h`](../platform/web/CoreEngineWebHost.h) (`COREENGINE_REGISTER_JSON_WEB_HOST` and `COREENGINE_REGISTER_WEB_HOST_FUNCS`, exception-safe JSON error escaping, zero `core/*` or OS headers).
+- Added reusable CMake helper [`cmake/CoreEngineWebHost.cmake`](../cmake/CoreEngineWebHost.cmake) (`coreengine_add_web_host()`) configuring single-threaded Emscripten WASM targets (no `SharedArrayBuffer` / COOP / COEP headers) and cleanly no-oping on non-Emscripten desktop builds.
+- Added zero-dependency browser/Node JS loader [`platform/web/coreengine_web_host_loader.js`](../platform/web/coreengine_web_host_loader.js) and Godot 4 HTML5 bridge addon under `platform/godot/addons/coreengine_web_bridge/` (`CoreWebHostBridge` using `JavaScriptBridge.get_interface()`, zero `JavaScriptBridge.eval()`, mockable for headless desktop tests).
+- Added standalone automated test suites: `platform/web/tests/test_web_host_abi.cpp`, `platform/web/tests/test_loader.mjs`, and `platform/godot/tests/web_bridge_test.gd`.
+- Updated [`platform/web/README.md`](../platform/web/README.md), [GODOT_INTEGRATION_GUIDE.md](GODOT_INTEGRATION_GUIDE.md), [GAME_SEEDS_INTEGRATION.md](GAME_SEEDS_INTEGRATION.md), and `README.md`.
+
+---
+
 ## 2026-12-26 — Godot 4 platform adapter: `coreengine_tooltips` addon
 
 - Added reusable Godot 4 contextual tooltips addon under `platform/godot/addons/coreengine_tooltips/` (`TooltipManager.gd`, `plugin.cfg`, `plugin.gd`, `README.md`) with `400 ms` hover delay, `50 ms` sibling transfer within a `200 ms` grace window, click-through `CanvasLayer`, viewport clamping, JSON catalog + `validate_catalog()` CI linter, default-ON Settings persistence, and injectable `StyleBox` theming.
