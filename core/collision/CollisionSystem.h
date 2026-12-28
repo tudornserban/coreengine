@@ -51,6 +51,7 @@ public:
 
 private:
     void ResolveCollision(const CollisionContact& contact);
+    void ResolvePositionOnly(const CollisionContact& contact);
     CollisionEvent CreateCollisionEvent(
         const CollisionContact& contact,
         float impulseMagnitude,

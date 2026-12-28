@@ -51,9 +51,31 @@ void SpatialGrid::Insert(IGameUnit* unit) {
     }
 }
 
+namespace {
+bool UnitBefore(const IGameUnit* a, const IGameUnit* b) {
+    const uint64_t idA = a->GetEntityId();
+    const uint64_t idB = b->GetEntityId();
+    if (idA != idB) {
+        return idA < idB;
+    }
+    return a < b;
+}
+
+std::pair<IGameUnit*, IGameUnit*> CanonicalPair(IGameUnit* a, IGameUnit* b) {
+    return UnitBefore(a, b) ? std::make_pair(a, b) : std::make_pair(b, a);
+}
+}  // namespace
+
 std::vector<std::pair<IGameUnit*, IGameUnit*>> SpatialGrid::GetPotentialPairs() const {
     std::vector<std::pair<IGameUnit*, IGameUnit*>> pairs;
     std::set<std::pair<IGameUnit*, IGameUnit*>> seenPairs;  // Prevent duplicate pairs
+
+    auto addPair = [&](IGameUnit* unitA, IGameUnit* unitB) {
+        auto pair = CanonicalPair(unitA, unitB);
+        if (seenPairs.insert(pair).second) {
+            pairs.push_back(pair);
+        }
+    };
 
     for (int y = 0; y < gridHeight; y++) {
         for (int x = 0; x < gridWidth; x++) {
@@ -62,35 +84,16 @@ std::vector<std::pair<IGameUnit*, IGameUnit*>> SpatialGrid::GetPotentialPairs() 
             // Check pairs within the same cell
             for (size_t i = 0; i < cell.units.size(); i++) {
                 for (size_t j = i + 1; j < cell.units.size(); j++) {
-                    IGameUnit* unitA = cell.units[i];
-                    IGameUnit* unitB = cell.units[j];
-
-                    // Ensure consistent ordering (pointer comparison)
-                    IGameUnit* first = (unitA < unitB) ? unitA : unitB;
-                    IGameUnit* second = (unitA < unitB) ? unitB : unitA;
-
-                    auto pair = std::make_pair(first, second);
-                    if (seenPairs.find(pair) == seenPairs.end()) {
-                        seenPairs.insert(pair);
-                        pairs.push_back(pair);
-                    }
+                    addPair(cell.units[i], cell.units[j]);
                 }
             }
 
-            // Check pairs with adjacent cells (to catch edge cases)
             // Check right neighbor
             if (x + 1 < gridWidth) {
                 const Cell& rightCell = grid[y][x + 1];
                 for (IGameUnit* unitA : cell.units) {
                     for (IGameUnit* unitB : rightCell.units) {
-                        IGameUnit* first = (unitA < unitB) ? unitA : unitB;
-                        IGameUnit* second = (unitA < unitB) ? unitB : unitA;
-
-                        auto pair = std::make_pair(first, second);
-                        if (seenPairs.find(pair) == seenPairs.end()) {
-                            seenPairs.insert(pair);
-                            pairs.push_back(pair);
-                        }
+                        addPair(unitA, unitB);
                     }
                 }
             }
@@ -100,14 +103,7 @@ std::vector<std::pair<IGameUnit*, IGameUnit*>> SpatialGrid::GetPotentialPairs() 
                 const Cell& bottomCell = grid[y + 1][x];
                 for (IGameUnit* unitA : cell.units) {
                     for (IGameUnit* unitB : bottomCell.units) {
-                        IGameUnit* first = (unitA < unitB) ? unitA : unitB;
-                        IGameUnit* second = (unitA < unitB) ? unitB : unitA;
-
-                        auto pair = std::make_pair(first, second);
-                        if (seenPairs.find(pair) == seenPairs.end()) {
-                            seenPairs.insert(pair);
-                            pairs.push_back(pair);
-                        }
+                        addPair(unitA, unitB);
                     }
                 }
             }
@@ -117,19 +113,29 @@ std::vector<std::pair<IGameUnit*, IGameUnit*>> SpatialGrid::GetPotentialPairs() 
                 const Cell& diagCell = grid[y + 1][x + 1];
                 for (IGameUnit* unitA : cell.units) {
                     for (IGameUnit* unitB : diagCell.units) {
-                        IGameUnit* first = (unitA < unitB) ? unitA : unitB;
-                        IGameUnit* second = (unitA < unitB) ? unitB : unitA;
+                        addPair(unitA, unitB);
+                    }
+                }
+            }
 
-                        auto pair = std::make_pair(first, second);
-                        if (seenPairs.find(pair) == seenPairs.end()) {
-                            seenPairs.insert(pair);
-                            pairs.push_back(pair);
-                        }
+            // Check bottom-left neighbor
+            if (x > 0 && y + 1 < gridHeight) {
+                const Cell& diagLeftCell = grid[y + 1][x - 1];
+                for (IGameUnit* unitA : cell.units) {
+                    for (IGameUnit* unitB : diagLeftCell.units) {
+                        addPair(unitA, unitB);
                     }
                 }
             }
         }
     }
+
+    std::sort(pairs.begin(), pairs.end(), [](const auto& lhs, const auto& rhs) {
+        if (lhs.first != rhs.first) {
+            return UnitBefore(lhs.first, rhs.first);
+        }
+        return UnitBefore(lhs.second, rhs.second);
+    });
 
     return pairs;
 }

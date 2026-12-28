@@ -29,9 +29,74 @@ void CollisionSystem::ProcessCollisions(
     // Detect collisions
     std::vector<CollisionContact> contacts = detector->DetectCollisions(units, bounds);
 
-    // Resolve collisions
+    // Resolve collisions (pass 1: impulses, position correction, and events)
     for (const auto& contact : contacts) {
         ResolveCollision(contact);
+    }
+
+    // Optional iterative position-only passes for multi-unit clumps without duplicate impulses/events
+    const int iterations = std::max(1, settings.positionCorrectionIterations);
+    if (iterations > 1) {
+        for (IGameUnit* unit : units) {
+            if (dynamic_cast<IUnitKinematics*>(unit)) {
+                MapCollisionHandler::PushInsideBounds(unit, currentBounds.min, currentBounds.max);
+            }
+        }
+        for (int iter = 1; iter < iterations; ++iter) {
+            std::vector<CollisionContact> nextContacts = detector->DetectCollisions(units, bounds);
+            if (nextContacts.empty()) {
+                break;
+            }
+            for (const auto& contact : nextContacts) {
+                ResolvePositionOnly(contact);
+            }
+            for (IGameUnit* unit : units) {
+                if (dynamic_cast<IUnitKinematics*>(unit)) {
+                    MapCollisionHandler::PushInsideBounds(unit, currentBounds.min, currentBounds.max);
+                }
+            }
+        }
+    }
+}
+
+void CollisionSystem::ResolvePositionOnly(const CollisionContact& contact) {
+    if (!contact.unitA) return;
+
+    IGameUnit* unitA = contact.unitA;
+
+    if (contact.type == CollisionType::AGENT_AGENT && contact.unitB) {
+        if (!dynamic_cast<IUnitKinematics*>(contact.unitA)) return;
+        if (!dynamic_cast<IUnitKinematics*>(contact.unitB)) return;
+
+        IGameUnit* unitB = contact.unitB;
+        CollisionContact freshContact;
+        if (!NarrowPhaseDetector::DetectCircleCircle(unitA, unitB, freshContact)) {
+            return;
+        }
+        float avgCorrection = (unitA->GetPositionCorrection() + unitB->GetPositionCorrection()) * 0.5f;
+        if (avgCorrection > 0.0f) {
+            PositionCorrector::CorrectAgentAgent(
+                unitA, unitB, freshContact,
+                avgCorrection, unitA->CalculateMass(), unitB->CalculateMass()
+            );
+            const Vector2 desiredA = unitA->GetPosition();
+            MapCollisionHandler::PushInsideBounds(unitA, currentBounds.min, currentBounds.max);
+            const Vector2 blockedA = unitA->GetPosition() - desiredA;
+            if (blockedA.LengthSquared() > 0.0f) {
+                PositionCorrector::ApplyCorrection(unitB, blockedA);
+            }
+            const Vector2 desiredB = unitB->GetPosition();
+            MapCollisionHandler::PushInsideBounds(unitB, currentBounds.min, currentBounds.max);
+            const Vector2 blockedB = unitB->GetPosition() - desiredB;
+            if (blockedB.LengthSquared() > 0.0f) {
+                PositionCorrector::ApplyCorrection(unitA, blockedB);
+                MapCollisionHandler::PushInsideBounds(unitA, currentBounds.min, currentBounds.max);
+            }
+        }
+    } else if (contact.type == CollisionType::AGENT_MAP_EDGE) {
+        if (dynamic_cast<IUnitKinematics*>(unitA)) {
+            MapCollisionHandler::PushInsideBounds(unitA, currentBounds.min, currentBounds.max);
+        }
     }
 }
 
