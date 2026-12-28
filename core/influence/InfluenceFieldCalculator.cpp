@@ -1,6 +1,7 @@
 #include "InfluenceFieldCalculator.h"
 #include <cmath>
 #include <algorithm>
+#include <limits>
 
 namespace InfluenceField {
 
@@ -52,16 +53,29 @@ Vector2 CalculateAttractorForce(
     }
 }
 
+static constexpr float kMinRepulsorDistance = 0.001f;
+static constexpr float kMaxFiniteRepulsorForce = 1e30f;
+
+static float ClampRepulsorForceMagnitude(float value)
+{
+    if (!std::isfinite(value)) {
+        return std::signbit(value) ? -kMaxFiniteRepulsorForce : kMaxFiniteRepulsorForce;
+    }
+    return std::max(-kMaxFiniteRepulsorForce, std::min(kMaxFiniteRepulsorForce, value));
+}
+
 static float CalcRepulsorMagnitude(float effectiveDist, const RepulsorParams& p)
 {
     if (!std::isfinite(p.DistanceAttenuation) || p.DistanceAttenuation == 2.0f) {
         float inv = 1.0f / effectiveDist - 1.0f / p.DetectionRange;
-        return p.RepulsorStrength * inv * (1.0f / (effectiveDist * effectiveDist));
+        return ClampRepulsorForceMagnitude(
+            p.RepulsorStrength * inv * (1.0f / (effectiveDist * effectiveDist)));
     }
     const float alpha = std::max(1.0f, p.DistanceAttenuation);
     const float q = p.DetectionRange / effectiveDist - 1.0f;
-    return p.RepulsorStrength * std::pow(q, alpha - 1.0f) /
-           (p.DetectionRange * effectiveDist * effectiveDist);
+    return ClampRepulsorForceMagnitude(
+        p.RepulsorStrength * std::pow(q, alpha - 1.0f) /
+        (p.DetectionRange * effectiveDist * effectiveDist));
 }
 
 Vector2 CalculateRepulsorForce(
@@ -74,7 +88,7 @@ Vector2 CalculateRepulsorForce(
 
     const RepulsorParams& p = item.GetRepulsorParams();
 
-    if (dist < 0.001f || dist >= p.DetectionRange) return Vector2::Zero();
+    if (dist < kMinRepulsorDistance || dist >= p.DetectionRange) return Vector2::Zero();
 
     Vector2 n_away = toAgent / dist;
 
@@ -87,12 +101,13 @@ Vector2 CalculateRepulsorForce(
         float adjusted = dist - rho_m;
         if (adjusted <= 0.0f || adjusted >= p.DetectionRange) return Vector2::Zero();
 
-        float mag = CalcRepulsorMagnitude(adjusted, p);
-        return n_away * mag * item.GetImportance();
+        float effective = std::max(adjusted, kMinRepulsorDistance);
+        float mag = ClampRepulsorForceMagnitude(CalcRepulsorMagnitude(effective, p) * item.GetImportance());
+        return n_away * mag;
     }
 
-    float mag = CalcRepulsorMagnitude(dist, p);
-    return n_away * mag * item.GetImportance();
+    float mag = ClampRepulsorForceMagnitude(CalcRepulsorMagnitude(dist, p) * item.GetImportance());
+    return n_away * mag;
 }
 
 Vector2 CalculateEdgeForce(

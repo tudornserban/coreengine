@@ -82,22 +82,42 @@ TEST(CollisionSystemKinematicsGateTest, map_edge_resolves_for_kinematic_unit) {
 }
 
 TEST(CollisionSystemKinematicsGateTest, iterative_correction_separates_three_corner_units_inside_bounds_without_duplicate_events) {
-    CollisionSettings settings;
-    settings.positionCorrectionIterations = 4;
-    CollisionSystem system(settings);
+    CollisionSettings singleSettings;
+    singleSettings.positionCorrectionIterations = 1;
+    singleSettings.immunityFrames = 0;
+    CollisionSystem singlePassSystem(singleSettings);
+
+    CollisionSettings iterSettings;
+    iterSettings.positionCorrectionIterations = 4;
+    iterSettings.immunityFrames = 0;
+    CollisionSystem system(iterSettings);
     RecordingCollisionObserver observer;
     system.Subscribe(&observer);
+
+    auto makeTriplet = [](KinematicMockGameUnit& a, KinematicMockGameUnit& b, KinematicMockGameUnit& c) {
+        a.SetEntityId(1); b.SetEntityId(2); c.SetEntityId(3);
+        a.SetPositionCorrection(1.0f); b.SetPositionCorrection(1.0f); c.SetPositionCorrection(1.0f);
+        a.SetRestitution(0.1f); b.SetRestitution(0.1f); c.SetRestitution(0.1f);
+        a.SetVelocity(Vector2(20.0f, 0.0f));
+        b.SetVelocity(Vector2(-20.0f, 0.0f));
+        c.SetVelocity(Vector2(0.0f, -20.0f));
+    };
+
+    KinematicMockGameUnit ca(Vector2(12.0f, 12.0f), 0, 10.0f, 100.0f);
+    KinematicMockGameUnit cb(Vector2(14.0f, 12.0f), 0, 10.0f, 100.0f);
+    KinematicMockGameUnit cc(Vector2(13.0f, 14.0f), 0, 10.0f, 100.0f);
+    makeTriplet(ca, cb, cc);
 
     KinematicMockGameUnit a(Vector2(12.0f, 12.0f), 0, 10.0f, 100.0f);
     KinematicMockGameUnit b(Vector2(14.0f, 12.0f), 0, 10.0f, 100.0f);
     KinematicMockGameUnit c(Vector2(13.0f, 14.0f), 0, 10.0f, 100.0f);
-    a.SetEntityId(1); b.SetEntityId(2); c.SetEntityId(3);
-    a.SetPositionCorrection(1.0f); b.SetPositionCorrection(1.0f); c.SetPositionCorrection(1.0f);
-    a.SetRestitution(0.1f); b.SetRestitution(0.1f); c.SetRestitution(0.1f);
+    makeTriplet(a, b, c);
 
     MapBounds bounds(Vector2(0.0f, 0.0f), Vector2(200.0f, 200.0f));
+    std::vector<IGameUnit*> controlUnits = {&ca, &cb, &cc};
     std::vector<IGameUnit*> units = {&a, &b, &c};
 
+    singlePassSystem.ProcessCollisions(controlUnits, bounds);
     system.ProcessCollisions(units, bounds);
 
     for (IGameUnit* unit : units) {
@@ -109,5 +129,13 @@ TEST(CollisionSystemKinematicsGateTest, iterative_correction_separates_three_cor
     EXPECT_GE((a.GetPosition() - b.GetPosition()).Length(), 20.0f - 0.05f);
     EXPECT_GE((a.GetPosition() - c.GetPosition()).Length(), 20.0f - 0.05f);
     EXPECT_GE((b.GetPosition() - c.GetPosition()).Length(), 20.0f - 0.05f);
+    // Immunity disabled: proves passes 2..4 do not emit duplicate agent-agent events.
     EXPECT_LE(observer.agentAgentEventCount, 3);
+    // Velocities must match single-pass control: passes 2..4 apply zero extra impulses.
+    EXPECT_FLOAT_EQ(a.GetVelocity().x, ca.GetVelocity().x);
+    EXPECT_FLOAT_EQ(a.GetVelocity().y, ca.GetVelocity().y);
+    EXPECT_FLOAT_EQ(b.GetVelocity().x, cb.GetVelocity().x);
+    EXPECT_FLOAT_EQ(b.GetVelocity().y, cb.GetVelocity().y);
+    EXPECT_FLOAT_EQ(c.GetVelocity().x, cc.GetVelocity().x);
+    EXPECT_FLOAT_EQ(c.GetVelocity().y, cc.GetVelocity().y);
 }
