@@ -22,6 +22,7 @@ private:
     float   damageModifier_;
     bool    debugMode_;
     Vector2 debugDestination_;
+    uint64_t entityId_;
 
 public:
     explicit MockGameUnit(Vector2 position  = Vector2::Zero(),
@@ -34,7 +35,7 @@ public:
         , baseMass_(100.0f), massModifier_(1.0f)
         , restitution_(0.5f), positionCorrection_(0.8f)
         , damageModifier_(1.0f), debugMode_(false)
-        , debugDestination_(Vector2::Zero())
+        , debugDestination_(Vector2::Zero()), entityId_(0)
     {}
 
     void    Update(float dt) override             { position_ += velocity_ * dt; }
@@ -64,11 +65,15 @@ public:
 
     void SetDebugDestination(Vector2 t) override { debugDestination_ = t; debugMode_ = true; }
     bool IsInDebugMode()        const override { return debugMode_; }
+    uint64_t GetEntityId()      const override { return entityId_; }
+    void SetEntityId(uint64_t id)     override { entityId_ = id; }
 
     // Test-only helpers
-    void  SetPosition(Vector2 p) { position_ = p; }
-    void  SetVelocity(Vector2 v) { velocity_ = v; }
-    void  SetHP(float hp)        { currentHP_ = std::max(0.0f, std::min(maxHP_, hp)); }
-    void  SetMaxHP(float hp)     { maxHP_ = hp; }
-    void  TakeDamage(float dmg)  { currentHP_ = std::max(0.0f, currentHP_ - dmg); }
+    void  SetPosition(Vector2 p)            { position_ = p; }
+    void  SetVelocity(Vector2 v)            { velocity_ = v; }
+    void  SetHP(float hp)                   { currentHP_ = std::max(0.0f, std::min(maxHP_, hp)); }
+    void  SetMaxHP(float hp)                { maxHP_ = hp; }
+    void  TakeDamage(float dmg)             { currentHP_ = std::max(0.0f, currentHP_ - dmg); }
+    void  SetPositionCorrection(float corr) { positionCorrection_ = corr; }
+    void  SetRestitution(float rest)        { restitution_ = rest; }
 };

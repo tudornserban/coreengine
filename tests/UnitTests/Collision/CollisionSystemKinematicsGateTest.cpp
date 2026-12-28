@@ -14,10 +14,14 @@ class RecordingCollisionObserver : public ICollisionObserver {
 public:
     void OnCollision(const CollisionEvent& event) override {
         ++eventCount;
+        if (event.type == CollisionType::AGENT_AGENT) {
+            ++agentAgentEventCount;
+        }
         lastDamageModifier = event.damageModifier;
     }
 
     int eventCount = 0;
+    int agentAgentEventCount = 0;
     float lastDamageModifier = 0.0f;
 };
 
@@ -75,4 +79,35 @@ TEST(CollisionSystemKinematicsGateTest, map_edge_resolves_for_kinematic_unit) {
 
     EXPECT_EQ(observer.eventCount, 1);
     EXPECT_FLOAT_EQ(observer.lastDamageModifier, unit.GetDamageModifier());
+}
+
+TEST(CollisionSystemKinematicsGateTest, iterative_correction_separates_three_corner_units_inside_bounds_without_duplicate_events) {
+    CollisionSettings settings;
+    settings.positionCorrectionIterations = 4;
+    CollisionSystem system(settings);
+    RecordingCollisionObserver observer;
+    system.Subscribe(&observer);
+
+    KinematicMockGameUnit a(Vector2(12.0f, 12.0f), 0, 10.0f, 100.0f);
+    KinematicMockGameUnit b(Vector2(14.0f, 12.0f), 0, 10.0f, 100.0f);
+    KinematicMockGameUnit c(Vector2(13.0f, 14.0f), 0, 10.0f, 100.0f);
+    a.SetEntityId(1); b.SetEntityId(2); c.SetEntityId(3);
+    a.SetPositionCorrection(1.0f); b.SetPositionCorrection(1.0f); c.SetPositionCorrection(1.0f);
+    a.SetRestitution(0.1f); b.SetRestitution(0.1f); c.SetRestitution(0.1f);
+
+    MapBounds bounds(Vector2(0.0f, 0.0f), Vector2(200.0f, 200.0f));
+    std::vector<IGameUnit*> units = {&a, &b, &c};
+
+    system.ProcessCollisions(units, bounds);
+
+    for (IGameUnit* unit : units) {
+        EXPECT_GE(unit->GetPosition().x, 10.0f - 1e-3f);
+        EXPECT_GE(unit->GetPosition().y, 10.0f - 1e-3f);
+        EXPECT_LE(unit->GetPosition().x, 190.0f + 1e-3f);
+        EXPECT_LE(unit->GetPosition().y, 190.0f + 1e-3f);
+    }
+    EXPECT_GE((a.GetPosition() - b.GetPosition()).Length(), 20.0f - 0.05f);
+    EXPECT_GE((a.GetPosition() - c.GetPosition()).Length(), 20.0f - 0.05f);
+    EXPECT_GE((b.GetPosition() - c.GetPosition()).Length(), 20.0f - 0.05f);
+    EXPECT_LE(observer.agentAgentEventCount, 3);
 }
