@@ -24,9 +24,9 @@ void PositionCorrector::CorrectAgentAgent(
 
     Vector2 correctionVector = contact.normal * correction;
 
-    // Apply corrections (opposite directions)
-    ApplyCorrection(unitA, -correctionVector * ratioA);
-    ApplyCorrection(unitB, correctionVector * ratioB);
+    // Contact normal points from unitB toward unitA; push units apart along the normal.
+    ApplyCorrection(unitA, correctionVector * ratioA);
+    ApplyCorrection(unitB, -correctionVector * ratioB);
 }
 
 void PositionCorrector::CorrectAgentMap(
