@@ -52,6 +52,18 @@ Vector2 CalculateAttractorForce(
     }
 }
 
+static float CalcRepulsorMagnitude(float effectiveDist, const RepulsorParams& p)
+{
+    if (!std::isfinite(p.DistanceAttenuation) || p.DistanceAttenuation == 2.0f) {
+        float inv = 1.0f / effectiveDist - 1.0f / p.DetectionRange;
+        return p.RepulsorStrength * inv * (1.0f / (effectiveDist * effectiveDist));
+    }
+    const float alpha = std::max(1.0f, p.DistanceAttenuation);
+    const float q = p.DetectionRange / effectiveDist - 1.0f;
+    return p.RepulsorStrength * std::pow(q, alpha - 1.0f) /
+           (p.DetectionRange * effectiveDist * effectiveDist);
+}
+
 Vector2 CalculateRepulsorForce(
     const Vector2& agentPos,
     const Vector2& agentVel,
@@ -75,13 +87,11 @@ Vector2 CalculateRepulsorForce(
         float adjusted = dist - rho_m;
         if (adjusted <= 0.0f || adjusted >= p.DetectionRange) return Vector2::Zero();
 
-        float inv = 1.0f / adjusted - 1.0f / p.DetectionRange;
-        float mag = p.RepulsorStrength * inv * (1.0f / (adjusted * adjusted));
+        float mag = CalcRepulsorMagnitude(adjusted, p);
         return n_away * mag * item.GetImportance();
     }
 
-    float inv = 1.0f / dist - 1.0f / p.DetectionRange;
-    float mag = p.RepulsorStrength * inv * (1.0f / (dist * dist));
+    float mag = CalcRepulsorMagnitude(dist, p);
     return n_away * mag * item.GetImportance();
 }
 

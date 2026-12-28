@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <cmath>
 #include "core/influence/InfluenceFieldItem.h"
 #include "core/influence/InfluenceFieldCalculator.h"
 #include "core/influence/InfluenceFieldParameters.h"
@@ -97,6 +98,73 @@ TEST(InfluenceFieldCalculatorTest, EmptyItemsProducesZeroForce) {
     Vector2 force = InfluenceField::CalculateTotalForce(
         Vector2(0.0f, 0.0f), Vector2(0.0f, 0.0f), {}, 300.0f);
     EXPECT_FLOAT_EQ(force.Length(), 0.0f);
+}
+
+TEST(InfluenceFieldCalculatorTest, RepulsorDefaultAttenuationMatchesKhatibFormula) {
+    RepulsorParams params;
+    params.RepulsorStrength = 100.0f;
+    params.DetectionRange = 50.0f;
+    params.DistanceAttenuation = 2.0f;
+    auto repulsor = InfluenceFieldItem::CreateRepulsor(Vector2(20.0f, 0.0f), Vector2::Zero(), 1.0f, params);
+
+    Vector2 force = InfluenceField::CalculateRepulsorForce(Vector2(0.0f, 0.0f), Vector2::Zero(), repulsor);
+    const float expected = 100.0f * (1.0f / 20.0f - 1.0f / 50.0f) * (1.0f / 400.0f);
+    EXPECT_LT(force.x, 0.0f);
+    EXPECT_FLOAT_EQ(force.Length(), expected);
+}
+
+TEST(InfluenceFieldCalculatorTest, HigherDistanceAttenuationDropsOffMuchSharper) {
+    RepulsorParams params;
+    params.RepulsorStrength = 1.5e7f;
+    params.DetectionRange = 36.0f;
+    params.DistanceAttenuation = 5.0f;
+
+    auto at = [&](float d) {
+        auto item = InfluenceFieldItem::CreateRepulsor(Vector2(d, 0.0f), Vector2::Zero(), 0.5f, params);
+        return InfluenceField::CalculateRepulsorForce(Vector2::Zero(), Vector2::Zero(), item);
+    };
+
+    const float f20 = at(20.0f).Length();
+    const float f28 = at(28.0f).Length();
+    const float f36 = at(36.0f).Length();
+    EXPECT_GT(f20, 150.0f);
+    EXPECT_LT(f28 / f20, 0.02f);
+    EXPECT_FLOAT_EQ(f36, 0.0f);
+}
+
+TEST(InfluenceFieldCalculatorTest, DistanceAttenuationAppliesWithDynamicThreatAssessment) {
+    auto evalRatio = [](float attenuation) {
+        RepulsorParams params;
+        params.RepulsorStrength = 1000.0f;
+        params.DetectionRange = 50.0f;
+        params.DistanceAttenuation = attenuation;
+        params.DynamicThreatAssessment = true;
+        params.MaxBrakingAcceleration = 200.0f;
+
+        auto nearItem = InfluenceFieldItem::CreateRepulsor(Vector2(20.0f, 0.0f), Vector2::Zero(), 1.0f, params);
+        auto farItem = InfluenceFieldItem::CreateRepulsor(Vector2(35.0f, 0.0f), Vector2::Zero(), 1.0f, params);
+        Vector2 nearForce = InfluenceField::CalculateRepulsorForce(Vector2::Zero(), Vector2(20.0f, 0.0f), nearItem);
+        Vector2 farForce = InfluenceField::CalculateRepulsorForce(Vector2::Zero(), Vector2(20.0f, 0.0f), farItem);
+        EXPECT_LT(nearForce.x, 0.0f);
+        EXPECT_LT(farForce.x, 0.0f);
+        return farForce.Length() / nearForce.Length();
+    };
+
+    EXPECT_LT(evalRatio(5.0f), evalRatio(2.0f));
+}
+
+TEST(InfluenceFieldCalculatorTest, InvalidLowDistanceAttenuationClampsSafely) {
+    for (float badAlpha : {0.0f, -3.0f}) {
+        RepulsorParams params;
+        params.RepulsorStrength = 100.0f;
+        params.DetectionRange = 36.0f;
+        params.DistanceAttenuation = badAlpha;
+        auto item = InfluenceFieldItem::CreateRepulsor(Vector2(20.0f, 0.0f), Vector2::Zero(), 1.0f, params);
+
+        Vector2 force = InfluenceField::CalculateRepulsorForce(Vector2::Zero(), Vector2::Zero(), item);
+        EXPECT_TRUE(std::isfinite(force.x) && std::isfinite(force.y));
+        EXPECT_LT(force.x, 0.0f);
+    }
 }
 
 // ============================================================
